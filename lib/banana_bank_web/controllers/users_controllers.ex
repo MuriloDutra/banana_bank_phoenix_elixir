@@ -21,4 +21,12 @@ defmodule BananaBankWeb.UsersController do
       |> render(:get, user: user)
     end
   end
+
+  def update(connection, params) do
+    with {:ok, %User{} = user} <- Users.update(params) do
+      connection
+      |> put_status(:ok)
+      |> render(:update, user: user)
+    end
+  end
 end

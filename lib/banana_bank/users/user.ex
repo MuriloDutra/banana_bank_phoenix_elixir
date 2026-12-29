@@ -4,7 +4,8 @@ defmodule BananaBank.Users.User do
 
   alias Ecto.Changeset
 
-  @required_fields [:name, :password, :email, :cep]
+  @required_fields_create [:name, :password, :email, :cep]
+  @required_fields_update [:name, :email, :cep]
 
   schema "users" do
     field :name, :string
@@ -21,15 +22,29 @@ defmodule BananaBank.Users.User do
   # `user` has a default, so this is both changeset/1 and changeset/2.
   # One argument is `params`; the missing `user` becomes `%__MODULE__{}`.
   # Defaults apply from the left: you can omit `user`, but not `params`.
-  def changeset(user \\ %__MODULE__{}, params) do
-    user
-    |> cast(params, @required_fields)
+  def changeset(params) do
+    # User creation
+    %__MODULE__{}
+    |> cast(params, @required_fields_create)
     # It validates that the name, password_hash, email, and cep are required. So they can't be empty.
-    |> validate_required(@required_fields)
+    |> do_validations(@required_fields_create)
+    |> add_password_hash()
+  end
+
+  def changeset(user, params) do
+    # User update
+    user
+    |> cast(params, @required_fields_create)
+    |> do_validations(@required_fields_update)
+    |> add_password_hash()
+  end
+
+  defp do_validations(changeset, fields) do
+    changeset
+    |> validate_required(fields)
     |> validate_length(:name, min: 3)
     |> validate_format(:email, ~r/@/)
     |> validate_length(:cep, is: 8)
-    |> add_password_hash()
   end
 
   defp add_password_hash(%Changeset{valid?: true, changes: %{password: password}} = changeset) do
