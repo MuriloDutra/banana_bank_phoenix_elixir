@@ -29,4 +29,12 @@ defmodule BananaBankWeb.UsersController do
       |> render(:update, user: user)
     end
   end
+
+  def delete(connection, %{"id" => id}) do
+    with {:ok, %User{} = user} <- Users.delete(id) do
+      connection
+      |> put_status(:ok)
+      |> render(:delete, user: user)
+    end
+  end
 end
